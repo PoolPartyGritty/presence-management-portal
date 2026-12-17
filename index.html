@@ -117,7 +117,14 @@
     body { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
     textarea { -webkit-user-select: text; user-select: text; -webkit-touch-callout: default; }
   }
-  #swipeBtn { touch-action: manipulation; user-select: none; -webkit-user-select: none; font-size: 22px; padding: 14px 32px; text-align: center; margin-top: 12px; font-weight: 700; }
+  #swipeBtn { position: relative; overflow: hidden; line-height: 1.25; }
+  #swipeBtn .holdsub { display: block; font-size: 14px; font-weight: 400; }
+  #swipeBtn.nohold .holdsub { display: none; }
+  /* once the player has held it a few times the hint goes (kept for screen readers); the fixed height stops the page below from jumping */
+  #swipeBtn { display: flex; flex-direction: column; justify-content: center; align-items: center; min-height: 67px; }
+  #swipeBtn.learned .holdsub { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  #swipeBtn .holdsub.nudge { font-weight: 700; text-decoration: underline; }
+  #swipeBtn { touch-action: manipulation; user-select: none; -webkit-user-select: none; font-size: 22px; padding: 10px 32px; text-align: center; margin-top: 12px; font-weight: 700; }
   .policy { display: block; width: 100%; margin-bottom: 8px; }
   .policy .name { font-weight: 700; }
   .policy .meta { font-size: 16px; display: flex; justify-content: space-between; align-items: center; gap: 4px 12px; flex-wrap: wrap; margin-top: 4px; }
@@ -176,6 +183,7 @@
 
   /* ---- settings dialog and display options ---- */
   dialog.dlg { width: calc(100% - 32px); max-width: 580px; max-height: 90vh; overflow: auto; border: 0; border-top: 6px solid var(--bar); padding: 20px 24px; color: var(--text); }
+  body.large dialog.dlg { max-height: calc(90vh / 1.25); }   /* the page is zoomed 1.25, so keep the dialog inside the screen */
   dialog.dlg::backdrop { background: rgba(20,28,38,.75); }
   dialog.dlg h1 { font-size: 30px; margin: 0 0 12px; }
   dialog.dlg p { margin: 0 0 12px; }
@@ -230,9 +238,9 @@
 <div class="gc-header">
   <div class="wrap">
     <div class="hdr-main">
-      <a class="sig" id="sig" href="#" aria-label="Embarrassment of Canada / Embarras du Canada (satire)">
+      <a class="sig" id="sig" href="#" aria-label="Attrition of Canada / Attrition du Canada (satire)">
         <img class="flagimg" alt="" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxMjAwIiBoZWlnaHQ9IjYwMCIgdmlld0JveD0iMCAwIDEyMDAgNjAwIj48cGF0aCBmaWxsPSIjRkZGRkZGIiBkPSIgTTMwMSwxIEM1MDAuNiwxIDcwMC4zLDEgOTAwLjUsMS40IEM5MDEsMjAxLjYgOTAxLDQwMS4zIDkwMSw2MDEgQzcwMS4zLDYwMSA1MDEuNiw2MDEgMzAxLjQsNjAwLjUgQzMwMC45LDQwMC4zIDMwMC45LDIwMC42IDMwMSwxIE03MzMuNiwyMTEuOCBDNzI4LjUsMjA3LjggNzIzLjUsMjAzLjcgNzE4LjQsMTk5LjYgQzcxMi4yLDE5NC41IDcxMS43LDE5Mi45IDcxNC40LDE4NS41IEM3MTguMiwxNzUgNzIyLDE2NC42IDcyNS44LDE1NC4xIEM3MjYuNCwxNTIuNSA3MjYuNywxNTAuOCA3MjcuNCwxNDguNiBDNzE5LjUsMTQ5LjkgNzEyLjMsMTUxLjEgNzA1LjEsMTUyLjQgQzY3Ny42LDE1Ny4yIDY1MC4xLDE2Mi4xIDYyMi41LDE2Ni44IEM2MTEuOSwxNjguNiA2MDYuMywxNjMuNSA2MDYuOCwxNTIuNyBDNjA4LDEyNy45IDYwOS40LDEwMy4xIDYxMC42LDc4LjMgQzYxMS4yLDY4LjEgNjExLjYsNTcuOCA2MTIuMSw0Ny40IEM2MDQuNCw0Ny40IDU5Ny4zLDQ3LjQgNTkwLjMsNDcuNCBDNTkwLjMsNTEuNiA1OTAuMSw1NS41IDU5MC4zLDU5LjUgQzU5MS45LDkwLjYgNTkzLjYsMTIxLjcgNTk1LjEsMTUyLjggQzU5NS42LDE2My41IDU4OS44LDE2OC42IDU3OS4yLDE2Ni44IEM1NTEuOCwxNjIuMSA1MjQuNSwxNTcuMyA0OTcuMSwxNTIuNSBDNDg5LjcsMTUxLjIgNDgyLjMsMTUwIDQ3NC4xLDE0OC42IEM0NzguOSwxNjEuOCA0ODMuNCwxNzMuOSA0ODcuOCwxODYuMSBDNDkwLjEsMTkyLjcgNDg5LjYsMTk0LjYgNDg0LjEsMTk5LjEgQzQ1Ny4zLDIyMC44IDQzMC41LDI0Mi40IDQwMy43LDI2NC4xIEMzOTIuMSwyNzMuNSAzODAuNSwyODIuOSAzNjguNSwyOTIuNyBDMzc2LjgsMjk2LjYgMzg0LjYsMzAwLjMgMzkyLjQsMzA0IEMzOTkuNCwzMDcuMyA0MDAuNywzMTAuMiAzOTguMywzMTcuNSBDMzk0LjcsMzI4LjcgMzkxLjEsMzQwIDM4Ny40LDM1MS4yIEMzODMuNywzNjIuNiAzODAsMzc0LjEgMzc2LjEsMzg2IEMzNzcuOCwzODUuOSAzNzguNywzODUuOSAzNzkuNywzODUuNyBDNDAwLjUsMzgxLjMgNDIxLjQsMzc3IDQ0Mi4yLDM3Mi41IEM0NDcuNiwzNzEuNCA0NTAuOCwzNzIuNyA0NTMuMSwzNzcuOCBDNDU1LjUsMzgzIDQ1Ny43LDM4OC40IDQ2MCwzOTMuOCBDNDYxLjksMzk4LjIgNDYzLjksNDAyLjcgNDY2LDQwNy41IEM0NjcuMyw0MDYuMiA0NjcuOSw0MDUuNSA0NjguNiw0MDQuOCBDNDg1LDM4Ny4zIDUwMS40LDM2OS43IDUxNy43LDM1Mi4xIEM1MjAuNywzNDguOCA1MjQuMiwzNDcuNSA1MjguNCwzNDkuNSBDNTMyLjQsMzUxLjUgNTMzLjQsMzU0LjkgNTMyLjYsMzU5LjEgQzUyNS44LDM5My43IDUxOS4xLDQyOC40IDUxMi40LDQ2MyBDNTEwLjcsNDcxLjUgNTA5LjEsNDgwIDUwNy4zLDQ4OS42IEM1MjAuNiw0ODEuOSA1MzIuOCw0NzQuOCA1NDUsNDY3LjggQzU1My4xLDQ2My4xIDU1Ni43LDQ2NC4xIDU2MC45LDQ3Mi4zIEM1NzMuNSw0OTcgNTg2LjEsNTIxLjggNTk4LjcsNTQ2LjUgQzU5OS4zLDU0Ny43IDYwMC4xLDU0OC45IDYwMS4xLDU1MC41IEM2MDIuMiw1NDguNCA2MDMuMSw1NDYuOCA2MDMuOSw1NDUuMiBDNjE2LjMsNTIwLjkgNjI4LjYsNDk2LjYgNjQxLDQ3Mi4zIEM2NDUuMiw0NjQuMSA2NDguOCw0NjMuMSA2NTYuOSw0NjcuOCBDNjY3LjgsNDc0LjEgNjc4LjcsNDgwLjUgNjg5LjcsNDg2LjggQzY5MSw0ODcuNiA2OTIuNCw0ODguMiA2OTQuNCw0ODkuMiBDNjk0LjEsNDg2LjkgNjkzLjksNDg1LjUgNjkzLjcsNDg0IEM2ODUuNyw0NDIuNyA2NzcuNyw0MDEuNCA2NjkuNiwzNjAuMSBDNjY4LjcsMzU1LjUgNjY4LjksMzUxLjcgNjczLjUsMzQ5LjUgQzY3OCwzNDcuNCA2ODEuNCwzNDkuMSA2ODQuNiwzNTIuNSBDNjk0LDM2Mi44IDcwMy42LDM3MyA3MTMuMSwzODMuMyBDNzIwLjYsMzkxLjIgNzI4LjEsMzk5LjIgNzM1LjksNDA3LjUgQzczNi41LDQwNi4yIDczNi44LDQwNS41IDczNy4yLDQwNC43IEM3NDAuOSwzOTYgNzQ0LjYsMzg3LjMgNzQ4LjQsMzc4LjYgQzc1MSwzNzIuNyA3NTMuOSwzNzEuMyA3NjAuMiwzNzIuNyBDNzcxLjQsMzc1LjEgNzgyLjcsMzc3LjQgNzkzLjksMzc5LjggQzgwNC4zLDM4MS45IDgxNC43LDM4NC4xIDgyNS43LDM4Ni4zIEM4MjQuOSwzODMuNSA4MjQuMywzODEuMyA4MjMuNiwzNzkuMSBDODE2LjksMzU4LjYgODEwLjIsMzM4LjEgODAzLjYsMzE3LjUgQzgwMS4yLDMxMC4yIDgwMi41LDMwNy40IDgwOS41LDMwNCBDODEzLjEsMzAyLjMgODE2LjcsMzAwLjYgODIwLjMsMjk4LjkgQzgyNC41LDI5Ni45IDgyOC43LDI5NC45IDgzMy40LDI5Mi42IEM3OTkuOSwyNjUuNSA3NjcsMjM4LjkgNzMzLjYsMjExLjh6Ii8+IDxwYXRoIGZpbGw9IiNGRjAwMDAiIGQ9IiBNMzAwLjUsMSBDMzAwLjksMjAwLjYgMzAwLjksNDAwLjMgMzAwLjksNjAwLjUgQzIwMSw2MDEgMTAxLDYwMSAxLDYwMSBDMSw0MDEuMSAxLDIwMS4yIDEsMSBDMTAwLjYsMSAyMDAuMywxIDMwMC41LDF6Ii8+IDxwYXRoIGZpbGw9IiNGRjAwMDAiIGQ9IiBNOTAxLjQsNjAxIEM5MDEsNDAxLjMgOTAxLDIwMS42IDkwMSwxLjQgQzEwMDAuOSwxIDExMDAuOSwxIDEyMDAuOSwxIEMxMjAwLjksMjAwLjggMTIwMC45LDQwMC43IDEyMDAuOSw2MDEgQzExMDEuMyw2MDEgMTAwMS42LDYwMSA5MDEuNCw2MDF6Ii8+IDxwYXRoIGZpbGw9IiNGRjAxMDEiIGQ9IiBNNzMzLjgsMjEyLjEgQzc2NywyMzguOSA3OTkuOSwyNjUuNSA4MzMuNCwyOTIuNiBDODI4LjcsMjk0LjkgODI0LjUsMjk2LjkgODIwLjMsMjk4LjkgQzgxNi43LDMwMC42IDgxMy4xLDMwMi4zIDgwOS41LDMwNCBDODAyLjUsMzA3LjQgODAxLjIsMzEwLjIgODAzLjYsMzE3LjUgQzgxMC4yLDMzOC4xIDgxNi45LDM1OC42IDgyMy42LDM3OS4xIEM4MjQuMywzODEuMyA4MjQuOSwzODMuNSA4MjUuNywzODYuMyBDODE0LjcsMzg0LjEgODA0LjMsMzgxLjkgNzkzLjksMzc5LjggQzc4Mi43LDM3Ny40IDc3MS40LDM3NS4xIDc2MC4yLDM3Mi43IEM3NTMuOSwzNzEuMyA3NTEsMzcyLjcgNzQ4LjQsMzc4LjYgQzc0NC42LDM4Ny4zIDc0MC45LDM5NiA3MzcuMiw0MDQuNyBDNzM2LjgsNDA1LjUgNzM2LjUsNDA2LjIgNzM1LjksNDA3LjUgQzcyOC4xLDM5OS4yIDcyMC42LDM5MS4yIDcxMy4xLDM4My4zIEM3MDMuNiwzNzMgNjk0LDM2Mi44IDY4NC42LDM1Mi41IEM2ODEuNCwzNDkuMSA2NzgsMzQ3LjQgNjczLjUsMzQ5LjUgQzY2OC45LDM1MS43IDY2OC43LDM1NS41IDY2OS42LDM2MC4xIEM2NzcuNyw0MDEuNCA2ODUuNyw0NDIuNyA2OTMuNyw0ODQgQzY5My45LDQ4NS41IDY5NC4xLDQ4Ni45IDY5NC40LDQ4OS4yIEM2OTIuNCw0ODguMiA2OTEsNDg3LjYgNjg5LjcsNDg2LjggQzY3OC43LDQ4MC41IDY2Ny44LDQ3NC4xIDY1Ni45LDQ2Ny44IEM2NDguOCw0NjMuMSA2NDUuMiw0NjQuMSA2NDEsNDcyLjMgQzYyOC42LDQ5Ni42IDYxNi4zLDUyMC45IDYwMy45LDU0NS4yIEM2MDMuMSw1NDYuOCA2MDIuMiw1NDguNCA2MDEuMSw1NTAuNSBDNjAwLjEsNTQ4LjkgNTk5LjMsNTQ3LjcgNTk4LjcsNTQ2LjUgQzU4Ni4xLDUyMS44IDU3My41LDQ5NyA1NjAuOSw0NzIuMyBDNTU2LjcsNDY0LjEgNTUzLjEsNDYzLjEgNTQ1LDQ2Ny44IEM1MzIuOCw0NzQuOCA1MjAuNiw0ODEuOSA1MDcuMyw0ODkuNiBDNTA5LjEsNDgwIDUxMC43LDQ3MS41IDUxMi40LDQ2MyBDNTE5LjEsNDI4LjQgNTI1LjgsMzkzLjcgNTMyLjYsMzU5LjEgQzUzMy40LDM1NC45IDUzMi40LDM1MS41IDUyOC40LDM0OS41IEM1MjQuMiwzNDcuNSA1MjAuNywzNDguOCA1MTcuNywzNTIuMSBDNTAxLjQsMzY5LjcgNDg1LDM4Ny4zIDQ2OC42LDQwNC44IEM0NjcuOSw0MDUuNSA0NjcuMyw0MDYuMiA0NjYsNDA3LjUgQzQ2My45LDQwMi43IDQ2MS45LDM5OC4yIDQ2MCwzOTMuOCBDNDU3LjcsMzg4LjQgNDU1LjUsMzgzIDQ1My4xLDM3Ny44IEM0NTAuOCwzNzIuNyA0NDcuNiwzNzEuNCA0NDIuMiwzNzIuNSBDNDIxLjQsMzc3IDQwMC41LDM4MS4zIDM3OS43LDM4NS43IEMzNzguNywzODUuOSAzNzcuOCwzODUuOSAzNzYuMSwzODYgQzM4MCwzNzQuMSAzODMuNywzNjIuNiAzODcuNCwzNTEuMiBDMzkxLjEsMzQwIDM5NC43LDMyOC43IDM5OC4zLDMxNy41IEM0MDAuNywzMTAuMiAzOTkuNCwzMDcuMyAzOTIuNCwzMDQgQzM4NC42LDMwMC4zIDM3Ni44LDI5Ni42IDM2OC41LDI5Mi43IEMzODAuNSwyODIuOSAzOTIuMSwyNzMuNSA0MDMuNywyNjQuMSBDNDMwLjUsMjQyLjQgNDU3LjMsMjIwLjggNDg0LjEsMTk5LjEgQzQ4OS42LDE5NC42IDQ5MC4xLDE5Mi43IDQ4Ny44LDE4Ni4xIEM0ODMuNCwxNzMuOSA0NzguOSwxNjEuOCA0NzQuMSwxNDguNiBDNDgyLjMsMTUwIDQ4OS43LDE1MS4yIDQ5Ny4xLDE1Mi41IEM1MjQuNSwxNTcuMyA1NTEuOCwxNjIuMSA1NzkuMiwxNjYuOCBDNTg5LjgsMTY4LjYgNTk1LjYsMTYzLjUgNTk1LjEsMTUyLjggQzU5My42LDEyMS43IDU5MS45LDkwLjYgNTkwLjMsNTkuNSBDNTkwLjEsNTUuNSA1OTAuMyw1MS42IDU5MC4zLDQ3LjQgQzU5Ny4zLDQ3LjQgNjA0LjQsNDcuNCA2MTIuMSw0Ny40IEM2MTEuNiw1Ny44IDYxMS4yLDY4LjEgNjEwLjYsNzguMyBDNjA5LjQsMTAzLjEgNjA4LDEyNy45IDYwNi44LDE1Mi43IEM2MDYuMywxNjMuNSA2MTEuOSwxNjguNiA2MjIuNSwxNjYuOCBDNjUwLjEsMTYyLjEgNjc3LjYsMTU3LjIgNzA1LjEsMTUyLjQgQzcxMi4zLDE1MS4xIDcxOS41LDE0OS45IDcyNy40LDE0OC42IEM3MjYuNywxNTAuOCA3MjYuNCwxNTIuNSA3MjUuOCwxNTQuMSBDNzIyLDE2NC42IDcxOC4yLDE3NSA3MTQuNCwxODUuNSBDNzExLjcsMTkyLjkgNzEyLjIsMTk0LjUgNzE4LjQsMTk5LjYgQzcyMy41LDIwMy43IDcyOC41LDIwNy44IDczMy44LDIxMi4xeiIvPiA8L3N2Zz4=">
-        <span class="gov" id="govEn" lang="en">Embarrassment<br>of Canada</span><span class="gov" id="govFr" lang="fr">Embarras<br>du Canada</span>
+        <span class="gov" id="govEn" lang="en">Attrition<br>of Canada</span><span class="gov" id="govFr" lang="fr">Attrition<br>du Canada</span>
       </a>
       <a href="#" id="langLink" lang="fr">Fran&ccedil;ais</a>
     </div>
@@ -249,7 +257,7 @@
       <div class="panel" id="countersPanel">
         <h2 data-i="attSum">Political Capital</h2>
         <div class="stat big"><span class="k" data-i="pp">Political Points (PP)</span><span class="v"><span id="vPoints">0</span><span class="pps" id="vPPS" style="visibility:hidden">&nbsp;</span></span></div>
-        <button id="swipeBtn" class="primary" data-i="swipe">[ Swipe In ]</button>
+        <button id="swipeBtn" class="primary" aria-describedby="holdSub"><span data-i="swipe">[ Swipe In ]</span><span class="holdsub" id="holdSub" data-i="holdSub">Press and hold</span></button>
         <div class="perclick" id="vClick"></div>
         <div class="pausednote hidden" id="pausedNote" data-i="paused">Game paused.</div>
         <div class="stat hidden" id="phaseRow"><span class="k" data-i="phase">On-site Presence</span><span class="v" id="vPhaseRow"></span></div>
@@ -312,9 +320,6 @@
     <button id="resetBtn" data-i="resetB">Reset save</button>
   </div>
   <textarea id="saveText" class="hidden" aria-label="Save data" data-ia="save" spellcheck="false"></textarea>
-  <h2 data-i="testH">Testing (temporary)</h2>
-  <div class="row"><span data-i="curPhase">Current Phase</span><strong id="vPhase">1</strong></div>
-  <div class="row"><label for="speed" data-i="speedL">Game speed</label><select id="speed"><option value="1">x1</option><option value="5">x5</option><option value="20">x20</option><option value="100">x100</option></select></div>
   <div class="btnrow"><button class="primary" data-close data-i="close">Close</button></div>
 </dialog>
 <dialog id="access" class="dlg" aria-labelledby="accTitle">
@@ -337,14 +342,13 @@
     <li data-i="h3"><strong>Directives</strong> raise how many days staff must be in the office. They cost a lot, and each needs a number of workforce adjustments first.</li>
     <li data-i="h4">Every directive, and some memo decisions, make people quit. Near <strong>40,000 workforce adjustments</strong>, one last directive appears to finish the term.</li>
     <li data-i="h6">Now and then a <strong>memo</strong> needs your decision. Both answers suit you. Neither suits anyone else.</li>
-    <li data-i="h5">Your progress saves automatically on this device.</li>
   </ul>
   <div class="btnrow"><button class="primary" data-close data-i="close">Close</button></div>
 </dialog>
 <dialog id="about" class="dlg" aria-labelledby="aboutTitle">
   <h1 id="aboutTitle" data-i="fAbout">About this Parody</h1>
-  <p data-i="a1"><strong>This is satire.</strong> It is a game that makes fun of return-to-office mandates. It is not a Government of Canada website, and it is not affiliated with, endorsed by or run by any government.</p>
-  <p data-i="a2">The departments, directives, numbers and events in it are invented or exaggerated for comedy. No real individuals or political parties are named. The flag is upside down on purpose.</p>
+  <p data-i="a1"><strong>This is satire.</strong> It makes fun of return-to-office mandates. It is not a Government of Canada website, and it is not affiliated with, endorsed by or run by any government.</p>
+  <p data-i="a2">The departments, directives and numbers in it are invented or exaggerated for comedy. No real individuals or political parties are named.</p>
   <p data-i="a3">The game collects nothing. Your progress is saved only on your own device.</p>
   <div class="btnrow"><button class="primary" data-close data-i="close">Close</button></div>
 </dialog>
@@ -352,15 +356,15 @@
 
 <script>
 // ==ENGINE==
-const SAVE_V = 26;
+const SAVE_V = 27;
 const GOAL = 40000;
 const MORALE_START = 90;              // cosmetic Morale row, percent
 const START_WORKERS = 250000;
 const PP_PER_SWIPE = 1;                 // political points per swipe before policy multipliers
-const HOLD_CPS = 4;                    // accessibility: clicks per second while the swipe button is held
+const HOLD_CPS = 4;                  // accessibility: clicks per second while the swipe button is held
 const COMMUTE_HRS_PER_SWIPE = 400;      // dashboard; whole-mandate estimates, see RTO-research.md (about 146M hours and 730k t)
 const EMISSIONS_PER_SWIPE = 2;
-const EASE_FROM = 30000, EASE_FLOOR = 0.4, SLOW_CEIL = 39900;   // resignations ease from EASE_FROM to EASE_FLOOR at the freeze gate, then tail off below SLOW_CEIL; only the wage freeze reaches GOAL
+const EASE_FLOOR = 0.4, SLOW_CEIL = 39900;   // resignations run at full rate up to the freeze gate, then ease from EASE_FLOOR down to nothing at SLOW_CEIL; only the wage freeze reaches GOAL
 const FREEZE_SHOW = 35000;              // workforce adjustments at which the Wage Freeze card appears
 const POCKET_PER_SWIPE = 11000;         // placeholder: out-of-pocket dollars, shown per employee on the news release
 
@@ -371,7 +375,7 @@ const POLICY_COST_MULT = [1, 1, 1, 1, 1, 1];
 const DIRECTIVE_COST_MULT = [1, 1, 1, 1, 1];
 // Attrition multiplier on each policy by tier.
 const POLICY_QUIT_MULT = [1, 1, 1, 1, 1, 1];
-const QUIT_SCALE = 4.541;    // global attrition scale, tuned so the game ends shortly after the last upgrade
+const QUIT_SCALE = 6.330;   // global attrition scale, tuned so the game ends shortly after the last upgrade
 
 const TIERS = [
   { days: 1, name: "Remote by default", short: "Remote by default" },
@@ -403,7 +407,7 @@ const TIER_UP = [
     log: "Directive issued: five days a week. Flexibility remains available in the choice of door.",
     news: [["Memos for Decision", "Some choices will soon need your signature."]] },
   { id: "freeze", name: "Wage Freeze", freeze: true,     // the finale: completes the target and ends the game
-    cost: 280000, req: 38500, quit: 0, morale: 10,
+    cost: 33500, req: 38500, quit: 0, morale: 10,
     log: "Directive issued: wages are frozen. Staff who stayed for the money are reconsidering the money." }
 ];
 
@@ -470,7 +474,18 @@ const POLICIES = [
   { id: "exec",     lane: "conv", tier: 4, name: "Presence Update to the Executive Committee", cost: 67700, conv: 1.15,
     log: "Executives can now see who is in. They were already in." },
   { id: "sensor",   lane: "conv", tier: 4, name: "Seat Heat Sensors", cost: 99300, conv: 1.1, morale: 6,
-    log: "Seats now detect warmth. Heating pad sales are up downtown." }
+    log: "Seats now detect warmth. Heating pad sales are up downtown." },
+
+  // ---- Departure Programs: a lump of workforce adjustments at once (opens at phase 5; optional, for a player who is ahead on PP) ----
+  // adj: workforce adjustments added the moment it is bought (capped by room()). Natural attrition reaches the freeze gate without them.
+  { id: "vdi",      lane: "exit", tier: 4, name: "Voluntary Departure Incentive", cost: 30000, adj: 1500, morale: 4,
+    log: "Employees are offered money to leave. Several who could not afford to go have found a figure that works." },
+  { id: "retire",   lane: "exit", tier: 4, name: "Early Retirement Window", cost: 45000, adj: 2500, morale: 4,
+    log: "An early retirement window opens. Pension calculators crash within the hour." },
+  { id: "defer",    lane: "exit", tier: 4, name: "Deferred Resignation Program", cost: 65000, adj: 3500, morale: 4,
+    log: "Staff may resign now and be paid until a later date. The date is under review." },
+  { id: "support",  lane: "exit", tier: 4, name: "Transition Support Measures", cost: 90000, adj: 4500, morale: 4,
+    log: "Transition support measures are announced. The measures support the transition out." }
 ];
 
 function applyPacing() {
@@ -489,12 +504,20 @@ applyPacing();
 const LANES = [
   { id: "manual", min: 0 },   // Implementation Plans: more PP per manual swipe
   { id: "staff",  min: 2 },   // automated swipes, opens at phase 3
-  { id: "conv",   min: 3 }   // multiplies PP per swipe, opens at phase 4
+  { id: "conv",   min: 3 },  // multiplies PP per swipe, opens at phase 4
+  { id: "exit",   min: 4 }   // Departure Programs: PP for a lump of adjustments, opens at phase 5
 ];
 function laneOf(p) { return p.lane; }
 const LANE_ITEMS = {};
 LANES.forEach(l => { LANE_ITEMS[l.id] = POLICIES.filter(p => p.lane === l.id); });
-function laneOpen(s, id) { return s.tier >= LANES.find(l => l.id === id).min; }
+// The Departure Programs only appear once every other policy is bought, so they are the only upgrade left besides the directive.
+function laneOpen(s, id) {
+  if (s.tier < LANES.find(l => l.id === id).min) return false;
+  return id !== "exit" || POLICIES.every(p => p.lane === "exit" || s.owned[p.id]);
+}
+// Shown the moment the Departure Programs actually appear (not with the five-day directive).
+const EXIT_NEWS = [["Departure Programs", "Paying people to leave counts as a policy. Each one adjusts the workforce at once."]];
+function announceExit(s, wasOpen) { if (!wasOpen && laneOpen(s, "exit")) say(s, "", "unlock", EXIT_NEWS); }
 function laneView(s, id) { const rest = LANE_ITEMS[id].filter(p => !s.owned[p.id]); return { head: rest[0] || null, next: rest[1] || null }; }
 
 // Satirical bulletins: [minimum tier, text]. Each one is shown at most once per run.
@@ -502,7 +525,7 @@ const BULLETINS = [
   // Ranked: within each phase the first line is shown first (brief 12ax). FR_B must stay in the same order.
   // Saves remember used bulletins by position, so reordering or inserting lines needs a save version bump.
   // Phase 1
-  [0, "Memo clarifies that memos should be read in person."],
+  [1, "Memo clarifies that memos should be read in person."],   // bulletins only start after the first directive, so this opens phase 2
   // Phase 2
   [1, "Employee commutes an hour to attend a meeting held entirely online."],
   [1, "Study finds collaboration up 0%; study shelved."],
@@ -613,9 +636,8 @@ const MEMOS = [
 
 // Resignations ease off as the target nears: those left cannot afford to go.
 function slowdown(dep) {
-  if (dep < EASE_FROM) return 1;
   const gate = TIER_UP[TIER_UP.length - 1].req;
-  if (dep < gate) return 1 - (1 - EASE_FLOOR) * (dep - EASE_FROM) / (gate - EASE_FROM);
+  if (dep < gate) return 1;
   return EASE_FLOOR * Math.max(0, (SLOW_CEIL - dep) / (SLOW_CEIL - gate));
 }
 const room = s => Math.max(0, Math.min(s.workers, SLOW_CEIL - s.departures));   // adjustments still possible without the freeze
@@ -624,7 +646,7 @@ const room = s => Math.max(0, Math.min(s.workers, SLOW_CEIL - s.departures));   
 function memoShort(s) {
   const d = derived(s), gate = TIER_UP[TIER_UP.length - 1].req;
   let need = 0;
-  for (const p of POLICIES) if (!s.owned[p.id]) need += p.cost;
+  for (const p of POLICIES) if (!s.owned[p.id] && p.lane !== "exit") need += p.cost;   // the departure programs are optional
   for (let i = s.tier; i < TIER_UP.length; i++) need += TIER_UP[i].cost;
   const tPP = Math.max(0, need - s.points) / Math.max(1, s.income);
   const tAdj = Math.max(0, gate - s.departures) / Math.max(1, d.quitRate);
@@ -747,14 +769,17 @@ function canBuyTier(s) {
 function buyPolicy(s, id) {
   const p = POLICIES.find(x => x.id === id);
   if (!p || !canBuyPolicy(s, p) || s.ended) return false;
+  const exitWas = laneOpen(s, "exit");
   s.points -= p.cost; s.owned[p.id] = true;
+  if (p.adj) { const n = Math.min(p.adj, room(s)); s.workers -= n; s.departures += n; if (n > 0) s.firstResign = true; }
   say(s, p.log);
+  announceExit(s, exitWas);
   return true;
 }
 
 function buyTier(s) {
   if (!canBuyTier(s) || s.ended) return false;
-  const t = nextTierItem(s);
+  const t = nextTierItem(s), exitWas = laneOpen(s, "exit");
   s.points -= t.cost; s.tier += 1;
   if (t.freeze) {   // everyone still needed for the target goes at once
     const n = GOAL - s.departures;
@@ -768,11 +793,12 @@ function buyTier(s) {
   say(s, t.log);
   if (t.news) say(s, "", "unlock", t.news);   // one box for whatever the directive unlocks
   s.dashUnlocked = true;
+  announceExit(s, exitWas);
   return true;
 }
 
 function step(s, dt) {
-  if (s.ended) return;
+  if (s.ended || !(dt > 0)) return;
   s.t += dt;
   const d = derived(s);
   if (d.swipeRate > 0) addSwipes(s, d.swipeRate * dt, d.conv);
@@ -802,7 +828,7 @@ function step(s, dt) {
   s.seenEarned = s.earned;
 
   const next = MEMOS[s.nextMemo];
-  const stuck = s.tier === MEMOS[0].tier && !canBuyTier(s) && POLICIES.every(p => s.owned[p.id]);
+  const stuck = s.tier === MEMOS[0].tier && !canBuyTier(s) && POLICIES.every(p => p.lane === "exit" || s.owned[p.id]);
   if (!s.memo && next && s.memoT && next.tier <= s.tier && s.t >= s.memoT - (stuck ? MEMO_GAP - MEMO_GAP_STUCK : 0)) {
     const short = memoShort(s);
     s.memo = { i: s.nextMemo, vals: next.options.map(o => memoValue(s, o, short)) };
@@ -858,7 +884,7 @@ function dashboard(s) {
   let storedSettings = null;
   try { storedSettings = JSON.parse(localStorage.getItem(SETTINGS_KEY)); } catch (e) {}
   const settings = Object.assign({
-    hold: true, auto: false, reduceMotion: false, large: false, contrast: false, full: false, announce: true, lang: "en"
+    hold: true, held: 0, auto: false, reduceMotion: false, large: false, contrast: false, full: false, announce: true, lang: "en"
   }, storedSettings || {});
   if (!storedSettings && window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches) settings.reduceMotion = true;
   let paused = false;
@@ -869,27 +895,31 @@ function dashboard(s) {
   const dp = x => isFr() ? String(x).replace(".", ",") : String(x);   // decimal comma in French
   const loc = () => isFr() ? "fr-CA" : "en-US";
   const FR_P = {            // policies by id: [name, log line]
-    readers: ["Installation de lecteurs de badges", "Lecteurs de badges installés. Au moins deux d'entre eux fonctionnent."],
+    readers: ["Installation de lecteurs de badges", "Lecteurs de badges installés. Au moins deux d’entre eux fonctionnent."],
     signin: ["Feuille de présence à chaque entrée", "Des feuilles de présence ont été placées à chaque entrée. Le seul stylo a déjà disparu."],
     report: ["Rapport sur les tendances des données de présence", "Les tendances des données de présence sont maintenant surveillées. Elles ne servent à rien d’autre."],
     email: ["Messages à tout le personnel sur la conformité", "Message envoyé à tout le personnel. Il les remercie de leur souplesse."],
-    dir: ["Note de breffage sur la présence pour le SMA", "Le SMA a maintenant une note de breffage. Elle contient un seul chiffre."],
-    anchor: ["Jours d'ancrage", "Jours d'ancrage annoncés. Tout le monde doit être là les mêmes jours, qui sont les jours les plus achalandés."],
+    dir: ["Note d’information sur la présence pour le SMA", "Le SMA a maintenant une note d’information. Elle contient un seul chiffre."],
+    anchor: ["Jours d’ancrage", "Jours d’ancrage annoncés. Tout le monde doit être là les mêmes jours, qui sont les jours les plus achalandés."],
     score: ["Cadre de responsabilisation ministérielle", "Les ministères sont maintenant responsables de la présence sur place. Un cadre a été rédigé."],
-    lunch: ["Passages de badge à l'heure du dîner", "Le dîner est maintenant un événement consigné."],
-    hotdesk: ["Mélange de places attribuées et non attribuées", "Certaines places ne sont pas attribuées. La course commence à 6 h."],
-    visible: ["Port visible du badge obligatoire", "Les badges doivent maintenant être portés de façon visible. « Visible » est défini dans une annexe de douze pages."],
-    exit: ["Passage de badge à la sortie", "Le personnel doit maintenant passer le badge à la sortie comme à l'entrée. Partir prouve qu'on est arrivé."],
-    assigned: ["Places assignées", "Des places attribuées pour la majorité du personnel. Elles remplacent les places non attribuées que vous paierez plus tard."],
+    lunch: ["Passages de badge à l’heure du dîner", "Le dîner est maintenant un événement consigné."],
+    hotdesk: ["Mélange de places attribuées et non attribuées", "Certaines places ne sont pas attribuées. La course commence à 6\u00a0h."],
+    visible: ["Port visible du badge obligatoire", "Les badges doivent maintenant être portés de façon visible. «\u00a0Visible\u00a0» est défini dans une annexe de douze pages."],
+    exit: ["Passage de badge à la sortie", "Le personnel doit maintenant passer le badge à la sortie comme à l’entrée. Partir prouve qu’on est arrivé."],
+    assigned: ["Places attribuées", "Des places attribuées pour la majorité du personnel. Elles remplacent les places non attribuées que vous paierez plus tard."],
     turnstile: ["Collecte des données des tourniquets", "Des tourniquets sont installés à chaque étage. Passez le badge pour monter. Passez le badge pour descendre."],
     reconfig: ["Réaménagement des étages", "Les étages sont réaménagés pour mieux utiliser l’espace. C’est le même espace."],
-    warden: ["Patrouilles des surveillants d'étage", "Des surveillants d'étage patrouillent maintenant toutes les heures. Ils comptent les têtes. Certaines deux fois."],
-    checkin: ["Attestations de présence aux deux heures", "Des attestations sont maintenant exigées aux deux heures. Les pauses aux toilettes doivent être planifiées en conséquence."],
+    warden: ["Patrouilles des surveillants d’étage", "Des surveillants d’étage patrouillent maintenant toutes les heures. Ils comptent les têtes. Certaines deux fois."],
+    checkin: ["Attestations de présence toutes les deux heures", "Des attestations sont maintenant exigées toutes les deux heures. Les pauses aux toilettes doivent être planifiées en conséquence."],
+    vdi: ["Incitatif au départ volontaire", "On offre de l’argent aux employés pour qu’ils partent. Plusieurs employés qui n’avaient pas les moyens de partir ont trouvé un montant qui leur convient."],
+    retire: ["Fenêtre de retraite anticipée", "Une fenêtre de retraite anticipée s’ouvre. Les calculatrices de pension plantent dans l’heure."],
+    defer: ["Programme de démission différée", "Le personnel peut démissionner maintenant et être payé jusqu’à une date ultérieure. La date est à l’étude."],
+    support: ["Mesures de soutien à la transition", "Des mesures de soutien à la transition sont annoncées. Elles soutiennent la transition vers la sortie."],
     perf: ["Présence dans les ententes de rendement", "La présence fait maintenant partie du rendement. La partie qui est mesurée."],
     booking: ["Loterie de réservation des bureaux", "Les bureaux sont maintenant attribués par loterie. Le deuxième prix est une place par terre."],
-    exec: ["Mise à jour de la présence au comité de direction", "La haute direction peut maintenant voir qui est présent. Elle l'était déjà."],
-    bio: ["Vérification biométrique des badges", "Les badges vérifient maintenant les visages. Le personnel est prié de garder le même jusqu'à nouvel ordre."],
-    culture: ["Rappel obligatoire sur les valeurs et l'éthique", "Le rappel est obligatoire. L'enthousiasme aussi."],
+    exec: ["Mise à jour de la présence au comité de direction", "La haute direction peut maintenant voir qui est présent. Elle l’était déjà."],
+    bio: ["Vérification biométrique des badges", "Les badges vérifient maintenant les visages. Le personnel est prié de conserver le même visage jusqu’à nouvel ordre."],
+    culture: ["Rappel obligatoire sur les valeurs et l’éthique", "Le rappel est obligatoire. L’enthousiasme aussi."],
     force: ["Groupe de travail sur la conformité", "Un groupe de travail a été formé. Il fera rapport dès qu’il aura trouvé une salle de réunion."],
     sensor: ["Capteurs de chaleur des sièges", "Les sièges détectent maintenant la chaleur. Les ventes de coussins chauffants sont en hausse au centre-ville."],
     audit: ["Vérification interne de la présence sur place", "La présence des vérificateurs internes fait maintenant l’objet d’une vérification."],
@@ -897,96 +927,98 @@ function dashboard(s) {
     loyalty: ["Déclaration de présence prescrite", "Tout le personnel peut maintenant déclarer sa présence sous serment. Déclarer est obligatoire."]
   };
   const FR_TIER = [         // major directives by index: [name, log line]
-    ["Modèle de travail hybride commun : 2 jours", "Directive émise : deux jours par semaine. Certains employés repensent leur avenir."],
-    ["Mise à jour du modèle hybride : 3 jours", "Directive émise : trois jours par semaine. Les exceptions sont examinées au cas par cas, en personne."],
-    ["Présence sur place accrue : 4 jours", "Directive émise : quatre jours par semaine. Les cadres supérieurs passeront les premiers."],
-    ["Présence sur place à temps plein : 5 jours", "Directive émise : cinq jours par semaine. La souplesse demeure offerte dans le choix de la porte."],
-    ["Gel salarial", "Directive émise : les salaires sont gelés. Les personnes qui restaient pour l’argent réévaluent l’argent."]
+    ["Modèle de travail hybride commun\u00a0: 2 jours", "Directive émise\u00a0: deux jours par semaine. Certains employés repensent leur avenir."],
+    ["Mise à jour du modèle hybride\u00a0: 3 jours", "Directive émise\u00a0: trois jours par semaine. Les exceptions sont examinées au cas par cas, en personne."],
+    ["Présence sur place accrue\u00a0: 4 jours", "Directive émise\u00a0: quatre jours par semaine. Les cadres supérieurs passeront les premiers."],
+    ["Présence sur place à temps plein\u00a0: 5 jours", "Directive émise\u00a0: cinq jours par semaine. La souplesse demeure offerte dans le choix de la porte."],
+    ["Gel salarial", "Directive émise\u00a0: les salaires sont gelés. Les personnes qui restaient pour l’argent réévaluent l’argent."]
   ];
   const FR_NEWS = [         // what each directive unlocks, same order as TIER_UP `news`: [title, detail]
-    [["Ajustements d’effectifs", "Les départs volontaires ont commencé. Atteignez-en 40 000 pour terminer le mandat."],
-     ["Tableau de bord du rendement organisationnel", "Il suit les conséquences. Aucune mesure n'en découlera."]],
+    [["Ajustements d’effectifs", "Les départs volontaires ont commencé. Atteignez-en 40\u00a0000 pour terminer le mandat."],
+     ["Tableau de bord du rendement organisationnel", "Il suit les conséquences. Aucune mesure n’en découlera."]],
     [["Régimes de vérification", "Ils passent le badge à votre place et rapportent des PP automatiquement."]],
-    [["Rapports et politiques", "Ses politiques multiplient les PP de chaque passage, manuel ou automatisé."]],
+    [["Rapports et politiques", "Ces politiques multiplient les PP de chaque passage, manuel ou automatisé."]],
     [["Notes pour décision", "Certains choix exigeront bientôt votre signature."]]
   ];
+  const FR_EXIT_NEWS = [["Programmes de départ", "Payer les gens pour qu’ils partent est une politique. Chacun ajuste l’effectif d’un seul coup."]];
   const FR_TS = ["À distance par défaut", "2 j/sem.", "3 j/sem.", "4 j/sem.", "5 j/sem.", "5 j/sem."];   // phase labels by tier
   const FR_B = [            // bulletins, same order as BULLETINS
     "Une note de service précise que les notes de service doivent être lues en personne.",
     "Une personne fait une heure de route pour assister à une réunion tenue entièrement en ligne.",
-    "Une étude conclut à une hausse de 0 % de la collaboration; l'étude est mise de côté.",
+    "Une étude conclut à une hausse de 0\u00a0% de la collaboration\u00a0; l’étude est mise de côté.",
     "Sans équipe dans la ville, une personne s’y voit attribuer un bureau, pour qu’il y ait un endroit où exiger sa présence.",
     "Une sandwicherie du centre-ville remercie la direction en personne.",
-    "La salle tranquille est réservée en permanence par des employés qui cherchent où participer à l'appel vidéo obligatoire.",
-    "On rappelle au personnel qu'un badge oublié à la maison compte comme une journée de télétravail.",
+    "La salle tranquille est réservée en permanence par des employés qui cherchent où participer à l’appel vidéo obligatoire.",
+    "On rappelle au personnel qu’un badge oublié à la maison compte comme une journée de télétravail.",
     "Un banlieusard de la 417 termine son roman et entame la suite.",
-    "Un rapport du Ministère vert salue la nouvelle affiche « À vélo au travail » dans le garage de stationnement.",
-    "Un sondage ministériel sur le travail à distance est annulé; le taux de réponse est trop faible pour être mesuré.",
-    "Des employés sont félicités d'être arrivés tôt pour s'asseoir dans la circulation au nom du ministère.",
-    "L'étage à aire ouverte est salué pour sa capacité à faire entendre un seul appel téléphonique à tout le monde.",
-    "Les temps d'attente pour l'ascenseur sont cités comme preuve d'une forte présence.",
-    "Le cours de formation « Travailler ensemble, virtuellement » n'est désormais offert qu'en personne.",
+    "Un rapport du Ministère vert salue la nouvelle affiche «\u00a0À vélo au travail\u00a0» dans le garage de stationnement.",
+    "Un sondage ministériel sur le travail à distance est annulé\u00a0; le taux de réponse est trop faible pour être mesuré.",
+    "Des employés sont félicités d’être arrivés tôt pour s’asseoir dans la circulation au nom du ministère.",
+    "L’étage à aire ouverte est salué pour sa capacité à faire entendre un seul appel téléphonique à tout le monde.",
+    "Les temps d’attente pour l’ascenseur sont cités comme preuve d’une forte présence.",
+    "Le cours de formation «\u00a0Travailler ensemble, virtuellement\u00a0» n’est désormais offert qu’en personne.",
     "Transport scolaire annulé. Les autobus servent à amener les parents au travail.",
-    "La grippe se propage à l'étage à aire ouverte. La collaboration est enfin observée.",
-    "« Une seule punaise de lit » trouvée au bureau. C’est la seule à avoir son propre poste.",
-    "Le message d'attente du centre d'appels est mis à jour : « Votre appel est important pour nous. Nous sommes en réunion. »",
-    "La cible d'écologisation est redéfinie. La cible d'écologisation est maintenant atteinte.",
-    "On rappelle au personnel de rester à la maison en cas de maladie, sauf les jours d'ancrage.",
+    "La grippe se propage à l’étage à aire ouverte. La collaboration est enfin observée.",
+    "«\u00a0Une seule punaise de lit\u00a0» trouvée au bureau. C’est la seule à avoir son propre poste.",
+    "Le message d’attente du centre d’appels est mis à jour\u00a0: «\u00a0Votre appel est important pour nous. Nous sommes en réunion.\u00a0»",
+    "La cible d’écologisation est redéfinie. La cible d’écologisation est maintenant atteinte.",
+    "On rappelle au personnel de rester à la maison en cas de maladie, sauf les jours d’ancrage.",
     "La salle de concentration est convertie en quatre postes. Le personnel est prié d’apporter sa propre concentration.",
-    "Une personne employée est surprise à travailler calmement à la maison; on lui rappelle de faire du bruit au bureau.",
-    "Le stationnement du personnel est maintenant attribué selon l'ancienneté, puis selon l'ancienneté du véhicule.",
-    "Les autobus du circuit 6 arrivent maintenant « approximativement éventuellement ».",
+    "Une personne employée est surprise à travailler calmement à la maison\u00a0; on lui rappelle de faire du bruit au bureau.",
+    "Le stationnement du personnel est maintenant attribué selon l’ancienneté, puis selon l’ancienneté du véhicule.",
+    "Les autobus du parcours 6 arrivent maintenant «\u00a0à peu près, tôt ou tard\u00a0».",
     "Les demandes d’exception sont évaluées au cas par cas, dans un ordre qui n’est pas consigné.",
     "Les signalements d’animaux nuisibles ne sont plus triés par immeuble. C’était trop long.",
     "Les bureaux partagés près du domicile ferment. L’espace est nécessaire pour que le personnel puisse venir au bureau.",
-    "Un employé malade se présente au travail pour éviter un congé de maladie. Le ministère y voit du dévouement, puis une éclosion.",
+    "Une personne malade se présente au travail pour éviter un congé de maladie. Le ministère y voit du dévouement, puis une éclosion.",
     "Des employés passent le badge puis rentrent chez eux. Le lecteur de badges consigne une journée complète.",
     "Des crottes de souris sont trouvées sur un bureau. Le bureau demeure réservé.",
-    "Le ministère engage des consultants pour comprendre pourquoi le personnel d'expérience est parti. Les consultants facturent à l'heure.",
-    "Un campus de 5 000 places de stationnement est fier d’accueillir 10 000 personnes.",
-    "Une plante de bureau est promue « agente principale de la présence » après une assiduité parfaite.",
-    "Une aire de travail d'appoint ouvre dans la cage d'escalier. La collaboration y résonne, dit-on.",
+    "Le ministère engage des consultants pour comprendre pourquoi le personnel d’expérience est parti. Les consultants facturent à l’heure.",
+    "Un campus de 5\u00a0000 places de stationnement est fier d’accueillir 10\u00a0000 personnes.",
+    "Une plante de bureau est promue «\u00a0agente principale de la présence\u00a0» après une assiduité parfaite.",
+    "Une aire de travail d’appoint ouvre dans la cage d’escalier. La collaboration y résonne, dit-on.",
     "Une personne relit sa lettre de démission, puis son relevé hypothécaire. La lettre est enregistrée comme brouillon.",
-    "Le centre d'appels réduit les temps d'attente en raccrochant plus tôt.",
+    "Le centre d’appels réduit les temps d’attente en raccrochant plus tôt.",
     "Des consultants sont embauchés pour remplacer le personnel parti. Les consultants travaillent à distance, selon leur contrat.",
-    "Le tableau de bord de la présence atteint une exactitude de 100 % en supprimant les lignes inexactes.",
+    "Le tableau de bord de la présence atteint une exactitude de 100\u00a0% en supprimant les lignes inexactes.",
     "Les délais pour les services de passeport se mesurent maintenant en saisons.",
     "Le personnel restant est félicité pour son dévouement à se faire compter.",
     "Les économies liées à la réduction des locaux sont révisées. Ce sont désormais de nouveaux baux.",
     "Un ministère déclare des économies grâce à l’attrition. Les offres d’emploi pour les mêmes postes restent ouvertes.",
     "Le site d’emplois affiche un seul poste. Il exige cinq jours par semaine sur place.",
-    "Le rapport annuel note une baisse des plaintes reçues, en raison d'une baisse du nombre de personnes.",
-    "Le Ministère dépense des millions pour ajouter des bureaux dans des locaux qu’il comptait abandonner."
+    "Le rapport annuel note une baisse des plaintes reçues, en raison d’une baisse du nombre de personnes.",
+    "Le ministère dépense des millions pour ajouter des bureaux dans des locaux qu’il comptait abandonner."
   ];
   const FR_MEMO = [         // decision memos, same order as MEMOS: [subject, body, option 1, option 2]
     ["Pas assez de bureaux", "Trois étages ont été rappelés dans un immeuble qui en contient deux.", "Réserver le corridor", "Dire au troisième étage de trouver un bureau ou un autre emploi"],
-    ["Demande d’exception", "Une personne demande à travailler de la maison les jours où le bureau n'est pas chauffé.", "Refuser. Suggérer un chandail.", "Refuser. Le froid accélère le passage du badge."],
+    ["Demande d’exception", "Une personne demande à travailler de la maison les jours où le bureau n’est pas chauffé.", "Refuser. Suggérer un chandail.", "Refuser. Le froid accélère le passage du badge."],
     ["Visite ministérielle jeudi", "Le ministre aimerait voir un bureau bien occupé.", "Exiger la présence de tous pour la photo", "Exiger la présence de tous, puis annuler la visite"],
-    ["Résultats du sondage", "90 % disent que le bureau nuit à leur équilibre travail-vie personnelle.", "Ne pas publier", "Publier le résumé : « Le personnel a des opinions »"],
-    ["La grippe au quatrième étage", "La moitié de l'étage est malade. Les chiffres de présence sont attendus.", "Les malades doivent quand même passer le badge", "Exiger un billet du médecin, en personne"],
+    ["Résultats du sondage", "90\u00a0% disent que le bureau nuit à leur équilibre travail-vie personnelle.", "Ne pas publier", "Publier le résumé\u00a0: «\u00a0Le personnel a des opinions\u00a0»"],
+    ["La grippe au quatrième étage", "La moitié de l’étage est malade. Les chiffres de présence sont attendus.", "Les malades doivent quand même passer le badge", "Exiger un billet du médecin, en personne"],
     ["Une question en comité", "Un comité demande sur quelle étude repose l’exigence.", "Parler d’un choix philosophique", "Déposer 200 pages de données de passage"],
-    ["La sortie de l'école", "Des parents demandent à commencer tôt pour aller chercher leurs enfants.", "Les heures de base sont désormais toutes les heures", "Approuver, avec un passage toutes les heures comme preuve"],
-    ["Mobilisation des agents négociateurs", "Les agents négociateurs aimeraient discuter de tout cela.", "La fixer au prochain exercice", "La tenir sur place, dans une salle pour six"],
-    ["Un souci de rétention", "Vos meilleurs analystes posent des questions sur le télétravail.", "Dire non", "Dire « nous consulterons » et compter leurs jours"],
-    ["Rapport sur les émissions", "Les déplacements rendent la cible d'écologisation impossible.", "Rebaptiser les déplacements « collaboration active »", "Inviter les plus longs trajets à réfléchir à leur carrière"],
+    ["La sortie de l’école", "Des parents demandent à commencer tôt pour aller chercher leurs enfants.", "Toutes les heures sont désormais des heures de base", "Approuver, avec un passage du badge toutes les heures comme preuve"],
+    ["Mobilisation des agents négociateurs", "Les agents négociateurs aimeraient discuter de tout cela.", "La reporter au prochain exercice", "La tenir sur place, dans une salle pour six"],
+    ["Une préoccupation de maintien en poste", "Vos meilleurs analystes posent des questions sur le télétravail.", "Dire non", "Dire «\u00a0nous consulterons\u00a0» et compter leurs jours"],
+    ["Rapport sur les émissions", "Les déplacements rendent la cible d’écologisation impossible.", "Rebaptiser les déplacements «\u00a0collaboration active\u00a0»", "Inviter les personnes aux plus longs trajets à réfléchir à leur carrière"],
     ["Obligation de prendre des mesures d’adaptation", "Les demandes de télétravail pour raisons médicales sont passées de quelques dizaines à des milliers.", "N’approuver qu’après un incident", "Rouvrir chaque dossier avec un nouveau billet du médecin"],
-    ["Ententes de télétravail", "Certaines personnes ont encore une entente signée pour travailler de la maison.", "Mettre toutes les ententes à l'étude, indéfiniment", "Les annuler toutes d'ici vendredi"],
+    ["Ententes de télétravail", "Certaines personnes ont encore une entente signée pour travailler de la maison.", "Mettre toutes les ententes à l’étude, indéfiniment", "Les annuler toutes d’ici vendredi"],
     ["Ascenseur hors service", "Un seul ascenseur dessert maintenant onze étages.", "Compter la file comme de la présence", "Verrouiller les escaliers, par sécurité"],
-    ["Stationnement", "Le stationnement est plein à 6 h 40. Le personnel arrive maintenant à 6 h 30 pour devancer les autres.", "Vendre des permis pour des places qui n’existent pas", "Augmenter le tarif mensuel"],
+    ["Stationnement", "Le stationnement est plein à 6\u00a0h\u00a040. Le personnel arrive maintenant à 6\u00a0h\u00a030 pour devancer les autres.", "Vendre des permis pour des places qui n’existent pas", "Augmenter le tarif mensuel"],
     ["Formulaires de retraite", "Toutes les personnes admissibles à la retraite ont demandé les formulaires.", "Exiger les passages jusqu’à la dernière minute", "Commander plus de formulaires"],
-    ["Fuite au plafond", "De l’eau coule sur le quatrième étage.", "Fournir des parapluies, à emprunter chaque jour", "Asseoir dessous la personne qui proteste le plus"],
-    ["Une évaluation du rendement", "Une personne a abattu cinq jours de travail en trois jours sur place.", "Évaluer le badge, pas le travail", "Attribuer la cote « Ne répond pas aux attentes »"],
-    ["Entrevues de départ", "Les personnes qui partent donnent toujours la même raison.", "Cesser les entrevues de départ", "Diffuser les enregistrements à la réunion générale"]
+    ["Fuite au plafond", "De l’eau s’infiltre au quatrième étage.", "Fournir des parapluies, à emprunter chaque jour", "Asseoir sous la fuite la personne qui proteste le plus"],
+    ["Une évaluation du rendement", "Une personne a abattu cinq jours de travail en trois jours sur place.", "Évaluer le badge, pas le travail", "Attribuer la cote «\u00a0Ne répond pas aux attentes\u00a0»"],
+    ["Entrevues de départ", "Les personnes qui partent donnent toujours la même raison.", "Cesser les entrevues de départ", "Diffuser les enregistrements à la réunion de tout le personnel"]
   ];
   const FR_MISC = {         // other English log lines (exact text) -> French
+    "Reminder: badge readers accept continuous contact.": "Rappel\u00a0: les lecteurs de badges acceptent le contact continu.",
     "A memo requires your decision.": "Une note exige votre décision.",
     "Early attendance figures are encouraging. Options for more have been prepared.": "Les premiers chiffres de présence sont encourageants. Des options pour en obtenir davantage ont été préparées.",
     "Workforce adjustment target reached.": "Cible d’ajustements d’effectifs atteinte.",
-    "5,000 workforce adjustments. The Department describes the trend as 'healthy circulation'.": "5 000 ajustements d’effectifs. Le Ministère décrit la tendance comme une « saine circulation ».",
-    "10,000 workforce adjustments. Leadership notes the numbers are 'on target'.": "10 000 ajustements d’effectifs. La direction note que les chiffres sont « conformes à la cible ».",
-    "20,000 workforce adjustments. The org chart now has more boxes than people.": "20 000 ajustements d’effectifs. L'organigramme compte maintenant plus de cases que de personnes.",
-    "30,000 workforce adjustments. The motion-sensor lights have given up.": "30 000 ajustements d’effectifs. Les détecteurs de mouvement ont abandonné.",
-    "35,000 workforce adjustments. Farewell cards are now signed in advance.": "35 000 ajustements d’effectifs. Les cartes d’adieu sont désormais signées d’avance.",
+    "5,000 workforce adjustments. The Department describes the trend as 'healthy circulation'.": "5\u00a0000 ajustements d’effectifs. Le ministère décrit la tendance comme une «\u00a0saine circulation\u00a0».",
+    "10,000 workforce adjustments. Leadership notes the numbers are 'on target'.": "10\u00a0000 ajustements d’effectifs. La direction note que les chiffres sont «\u00a0conformes à la cible\u00a0».",
+    "20,000 workforce adjustments. The org chart now has more boxes than people.": "20\u00a0000 ajustements d’effectifs. L’organigramme compte maintenant plus de cases que de personnes.",
+    "30,000 workforce adjustments. The motion-sensor lights have given up.": "30\u00a0000 ajustements d’effectifs. Les détecteurs de mouvement ont abandonné.",
+    "35,000 workforce adjustments. Farewell cards are now signed in advance.": "35\u00a0000 ajustements d’effectifs. Les cartes d’adieu sont désormais signées d’avance.",
     "The office is nearly empty. Something must be done.": "Le bureau est presque vide. Il faut agir.",
     "Session restored.": "Session restaurée."
   };
@@ -994,8 +1026,9 @@ function dashboard(s) {
   POLICIES.forEach(p => { FR_MAP[p.log] = FR_P[p.id][1]; });
   TIER_UP.forEach((t, i) => { FR_MAP[t.log] = FR_TIER[i][1]; });
   FR_NEWS.forEach((list, i) => list.forEach((n, k) => n.forEach((fr, j) => { FR_MAP[TIER_UP[i].news[k][j]] = fr; })));
+  FR_EXIT_NEWS.forEach((n, k) => n.forEach((fr, j) => { FR_MAP[EXIT_NEWS[k][j]] = fr; }));
   BULLETINS.forEach((b, i) => { FR_MAP[b[1]] = FR_B[i]; });
-  MEMOS.forEach((m, i) => m.options.forEach((o, k) => { FR_MAP["Decision recorded: " + o.text] = "Décision consignée : " + FR_MEMO[i][2 + k]; }));
+  MEMOS.forEach((m, i) => m.options.forEach((o, k) => { FR_MAP["Decision recorded: " + o.text] = "Décision consignée\u00a0: " + FR_MEMO[i][2 + k]; }));
   const tr = txt => (isFr() && FR_MAP[txt]) || txt;               // log text
   const pname = p => isFr() ? FR_P[p.id][0] : p.name;              // policy name
   const tname = (t, i) => isFr() ? FR_TIER[i][0] : t.name;         // directive name
@@ -1004,32 +1037,32 @@ function dashboard(s) {
     title: "Portail de gestion de la présence",
     attSum: "Capital politique", pp: "Points politiques (PP)", phase: "Présence sur place", departures: "Ajustements d’effectifs",    swipe: "[ Passer le badge ]", paused: "Jeu en pause.", major: "Directive majeure", avail: "Politiques disponibles",
     noPol: "Aucune politique disponible pour le moment.", memoH: "Note pour décision",
-    h6: "De temps à autre, une <strong>note</strong> exige votre décision. Les deux réponses vous avantagent. Aucune n'avantage qui que ce soit d'autre.", dash: "Tableau de bord du rendement organisationnel",
+    h6: "De temps à autre, une <strong>note</strong> exige votre décision. Les deux réponses vous avantagent. Aucune n’avantage qui que ce soit d’autre.", dash: "Tableau de bord du rendement organisationnel",
     moraleL: "Moral", complL: "Conformité", commuteL: "Heures de déplacement",
     emisL: "Émissions (t éq. CO2)", complV: "Données non disponibles",
     waitL: "Attente de passeport (sem.)", comms: "Communications internes",
     fHelp: "Comment jouer", fAccess: "Accessibilité", fAbout: "À propos de cette parodie",
     fSettings: "Paramètres", wm: "Ô Canada&hellip;",
     gameH: "Jeu", oPauseL: "Mettre le jeu en pause", exportB: "Exporter la sauvegarde", importB: "Importer la sauvegarde",
-    resetB: "Réinitialiser la sauvegarde", testH: "Tests (temporaire)", curPhase: "Phase actuelle", speedL: "Vitesse du jeu",
+    resetB: "Réinitialiser la sauvegarde",
     close: "Fermer",
-    accIntro: "Ces options sont enregistrées sur cet appareil. « Passer le badge » fonctionne aussi avec la barre d'espace ou la touche Entrée.",
+    accIntro: "Ces options sont enregistrées sur cet appareil. «\u00a0Passer le badge\u00a0» fonctionne aussi avec la barre d’espace ou la touche Entrée.",
     oHold: "Appuyer et maintenir pour passer le badge",
-    oHoldH: "Maintenez le bouton enfoncé (souris, écran tactile, barre d'espace ou Entrée) pour 4 passages par seconde.",
+    oHoldH: "Maintenez le bouton enfoncé (souris, écran tactile, barre d’espace ou Entrée) pour 4 passages par seconde.",
+    holdSub: "Appuyez et maintenez",
     oAuto: "Passage automatique", oAutoH: "Passe le badge à votre place une fois par seconde, sans clic.",
     oMotion: "Réduire les animations", oMotionH: "Désactive le clignotement de surbrillance des nouvelles entrées du journal.",
     oLarge: "Texte et commandes plus grands", oContrast: "Contraste élevé",
     oFull: "Afficher les nombres complets", oFullH: "Sans abréviations M ni Md.",
-    oAnnounce: "Annoncer les entrées du journal aux lecteurs d'écran",
+    oAnnounce: "Annoncer les entrées du journal aux lecteurs d’écran",
     h1: "<strong>Passez le badge</strong> pour gagner des points politiques (PP). Maintenez le bouton enfoncé pour le faire encore et encore.",
-    h2: "Dépensez vos PP en <strong>politiques</strong>. Certaines passent le badge à votre place, d'autres augmentent la valeur de chaque passage, et d'autres encore multiplient chaque passage.",
-    h3: "Les <strong>directives</strong> augmentent le nombre de jours de présence exigés au bureau. Elles coûtent cher, et chacune exige d’abord un certain nombre de ajustements d’effectifs.",
-    h4: "Toutes les directives, et certaines décisions, poussent les gens à démissionner. Près de <strong>40 000 ajustements d’effectifs</strong>, une dernière directive apparaît pour terminer le mandat.",
+    h2: "Dépensez vos PP en <strong>politiques</strong>. Certaines passent le badge à votre place, d’autres augmentent la valeur de chaque passage, et d’autres encore multiplient chaque passage.",
+    h3: "Les <strong>directives</strong> augmentent le nombre de jours de présence exigés au bureau. Elles coûtent cher, et chacune exige d’abord un certain nombre d’ajustements d’effectifs.",
+    h4: "Toutes les directives, et certaines décisions, poussent les gens à démissionner. À l’approche de <strong>40\u00a0000 ajustements d’effectifs</strong>, une dernière directive apparaît pour terminer le mandat.",
     dashNote: "Aucun de ces indicateurs ne compte.",
-    h5: "Votre progression est enregistrée automatiquement sur cet appareil.",
-    a1: "<strong>Ceci est une satire.</strong> C'est un jeu qui se moque des mandats de retour au bureau. Ce n'est pas un site Web du gouvernement du Canada, et il n'est ni affilié à un gouvernement, ni approuvé ou exploité par un gouvernement.",
-    a2: "Les ministères, les directives, les chiffres et les événements qu'il contient sont inventés ou exagérés pour faire rire. Aucune personne réelle ni aucun parti politique n'est nommé. Le drapeau est à l'envers volontairement.",
-    a3: "Le jeu ne recueille rien. Votre progression n'est enregistrée que sur votre propre appareil.",
+    a1: "<strong>Ceci est une satire.</strong> Il se moque des mandats de retour au bureau. Ce n’est pas un site Web du gouvernement du Canada, et il n’est ni affilié à un gouvernement, ni approuvé ni exploité par un gouvernement.",
+    a2: "Les ministères, les directives et les chiffres qu’il contient sont inventés ou exagérés pour faire rire. Aucune personne réelle ni aucun parti politique n’est nommé.",
+    a3: "Le jeu ne recueille rien. Votre progression n’est enregistrée que sur votre propre appareil.",
     "a:save": "Données de sauvegarde"
   };
   const EN_UI = {};
@@ -1053,12 +1086,25 @@ function dashboard(s) {
   let s = load() || newState();
   let speed = 1, autoAcc = 0;
 
+  // A save is usable only if it has every field of a new game with the same type, and its tier and memo make sense.
+  function validSave(o) {
+    if (!o || typeof o !== "object" || o.v !== SAVE_V || o.ended) return false;
+    const base = newState();
+    for (const k of Object.keys(base)) {
+      if (k === "memo") continue;
+      if (typeof o[k] !== typeof base[k] || (typeof base[k] === "number" && !Number.isFinite(o[k]))) return false;
+    }
+    if (!Number.isInteger(o.tier) || o.tier < 0 || o.tier >= TIER_UP.length) return false;
+    if (!Array.isArray(o.usedB) || !Array.isArray(o.events)) return false;
+    if (o.memo !== null && !(o.memo && Number.isInteger(o.memo.i) && MEMOS[o.memo.i] && Array.isArray(o.memo.vals) && o.memo.vals.length === 2)) return false;
+    return true;
+  }
   function load() {
     try {
       const raw = localStorage.getItem(SAVE_KEY);
       if (!raw) return null;
       const o = JSON.parse(raw);
-      if (!o || o.v !== SAVE_V || o.ended) return null;
+      if (!validSave(o)) return null;
       o.events = [];
       return o;
     } catch (e) { return null; }
@@ -1066,6 +1112,11 @@ function dashboard(s) {
   function save() {
     try { localStorage.setItem(SAVE_KEY, JSON.stringify(Object.assign({}, s, { events: [] }))); } catch (e) {}
   }
+  // Save when the page is hidden or closed, so a quick refresh does not lose the last few seconds.
+  // `replacing` is set by Reset and Import, which reload the page on purpose and must not be overwritten by this.
+  let replacing = false;
+  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden" && !s.ended && !replacing) save(); });
+  window.addEventListener("pagehide", () => { if (!s.ended && !replacing) save(); });
 
   const logEl = $("log"), logBox = $("logBox");
   // Fill a log entry from the English kept on it, so it can be re-translated when the language changes.
@@ -1108,6 +1159,7 @@ function dashboard(s) {
     if (p.swipe) tags.push("+" + rate(p.swipe * d.days * frac * d.conv) + L(" PP/s automated", " PP/s automatisés"));
     if (p.click) tags.push("+" + num(p.click * d.days * d.conv) + L(" PP per manual swipe", " PP par passage manuel"));
     if (p.conv && p.conv > 1) tags.push("\u00d7" + dp(p.conv) + L(" PP per swipe", " PP par passage"));
+    if (p.adj) tags.push("+" + fmt(Math.min(p.adj, room(s))) + L(" adjustments at once", " ajustements immédiats"));
     if (p.quit) tags.push("+" + rate(s.workers * p.quit * 1e-6) + L(" adjustments/s", " ajustements/s"));
     return tags.join(" \u00b7 ");
   }
@@ -1115,7 +1167,8 @@ function dashboard(s) {
   const LANE_NAMES = {
     manual: ["Implementation Plans", "Plans de mise en œuvre"],
     staff:  ["Verification Regimes", "Régimes de vérification"],
-    conv:   ["Reporting and Policy", "Rapports et politiques"]
+    conv:   ["Reporting and Policy", "Rapports et politiques"],
+    exit:   ["Departure Programs", "Programmes de départ"]
   };
   // One short section per open lane: the policy you can buy now, plus a dimmed teaser of the one after it.
   function buildPolicies() {
@@ -1129,7 +1182,7 @@ function dashboard(s) {
         const h = document.createElement("h3"), hn = document.createElement("span"); hn.textContent = L(LANE_NAMES[l.id][0], LANE_NAMES[l.id][1]); h.appendChild(hn);
         if (l.next) {
           const t = document.createElement("span"); t.className = "nextline";
-          const tag = document.createElement("b"); tag.textContent = L("Next:", "Suivant :");
+          const tag = document.createElement("b"); tag.textContent = L("Next:", "Suivant\u00a0:");
           t.appendChild(tag); t.appendChild(document.createTextNode(" " + pname(l.next)));
           h.appendChild(t);
         }
@@ -1176,12 +1229,14 @@ function dashboard(s) {
     }
     if (t && majorEl) {
       setDisabled(majorEl, !canBuyTier(s));
-      setProgress(majorEl, Math.min(s.points / t.cost, t.req ? s.departures / t.req : 1));   // the bar follows whichever is further behind
+      const reqMet = s.departures >= t.req;
+      majorEl.querySelector(".prog").classList.toggle("hidden", !reqMet);   // no bar while adjustments are the thing holding it back
+      setProgress(majorEl, reqMet ? s.points / t.cost : 0);
       setText(majorEl.querySelector(".eff"), t.freeze ? L("Salaries held. Parking rates are not.", "Salaires gelés. Les tarifs de stationnement, non.")
         : "+" + rate(s.workers * t.quit * 1e-6 * s.memoRate * slowdown(s.departures)) + L(" adjustments/s", " ajustements/s"));
       const need = Math.max(0, t.req - s.departures);
       setText(majorEl.querySelector(".req"), need > 0
-        ? L("Requires " + fmt(t.req) + " workforce adjustments (" + fmt(need) + " to go)", "Exige " + fmt(t.req) + " ajustements d’effectifs (encore " + fmt(need) + ")") : t.freeze ? L("Signing completes the target.", "La signature complète la cible.") : "");
+        ? L("Requires " + fmt(t.req) + " workforce adjustments (" + fmt(need) + " to go)", "Exige " + fmt(t.req) + " ajustements d’effectifs (encore " + fmt(need) + ")") : t.freeze ? L("Signing completes the target.", "La signature atteint la cible.") : "");
     }
     const tooSoon = s.tier === 0 && Object.keys(s.owned).length < 2;   // nothing to see until the player has bought something
     $("majorPanel").classList.toggle("hidden", !t || !s.directorNoticed || tooSoon || (!!t.freeze && s.departures < FREEZE_SHOW));
@@ -1191,11 +1246,11 @@ function dashboard(s) {
   let memoSig = "", memoShownAt = 0;
   const MEMO_ARM_MS = 1000;   // options stay disabled briefly, so a click already on its way does not decide anything
   function memoEffect(o, v) {
-    const pct = x => Math.round((x - 1) * 100) + L("%", " %");
+    const pct = x => Math.round((x - 1) * 100) + L("%", "\u00a0%");
     if (o.kind === "pp") return "+" + fmtPP(v) + " PP";
     if (o.kind === "adj") return "+" + fmt(v) + L(" adjustments", " ajustements");
     if (o.kind === "gain") return "+" + pct(v) + L(" PP per swipe, permanent", " PP par passage, permanent");
-    return "+" + pct(v) + L(" adjustment rate, permanent", " au rythme des ajustements, permanent");
+    return "+" + pct(v) + L(" adjustment rate, permanent", " de rythme d’ajustement, permanent");
   }
   function buildMemo() {
     const m = s.memo, sig = m ? String(m.i) : "";
@@ -1230,7 +1285,6 @@ function dashboard(s) {
   function render() {
     const d = derived(s);
     setText($("vPoints"), fmtPP(s.points));
-    setText($("vPhase"), s.tier + 1);
     setText($("vPhaseRow"), tshort(s.tier));
     $("phaseRow").classList.toggle("hidden", !s.directorNoticed);
     $("policyPanel").classList.toggle("hidden", !s.directorNoticed);
@@ -1251,7 +1305,7 @@ function dashboard(s) {
       const count = fmt(s.departures) + " / " + fmt(GOAL);
       setText($("vDepartures"), count);
       setText($("goalFill"), count);
-      setText($("vRate"), "+" + rateText(d.quitRate));
+      setText($("vRate"), (d.quitRate > 0 ? "+" : "") + rateText(d.quitRate));
       const clip = "inset(0 " + (100 - Math.floor(Math.min(1, s.departures / GOAL) * 1000) / 10).toFixed(1) + "% 0 0)";
       if ($("goalFill").dataset.clip !== clip) { $("goalFill").dataset.clip = clip; $("goalFill").style.clipPath = clip; }
     }
@@ -1277,6 +1331,11 @@ function dashboard(s) {
   }
 
   // The end screen: a news release that spins the run's real numbers, revealed one beat at a time (all at once with reduce motion).
+  // While the end card is up, the page behind it cannot be reached by keyboard or screen reader.
+  function setBehindInert(on) {
+    document.querySelectorAll("body > *").forEach(el => { if (el.id !== "overlay" && el.tagName !== "SCRIPT") el.inert = on; });
+  }
+  let closedShown = false;
   function showEnd() {
     if (!$("overlay").classList.contains("hidden")) return;
     stopHold();
@@ -1285,41 +1344,51 @@ function dashboard(s) {
     const goal = n(fmt(GOAL)), wait = n(Math.round(k.wait)), hours = n(fmt(k.commute));
     const paid = n(isFr() ? k.pocket.toLocaleString(loc()) + nb + "$" : "$" + k.pocket.toLocaleString(loc()));
     const lines = [
-      L(goal + " employees have been freed to explore life outside the public service.", goal + " personnes sont désormais libres d\u2019explorer la vie hors de la fonction publique."),
-      L("Canadians now enjoy " + wait + " weeks of anticipation before each passport.", "La population profite maintenant de " + wait + " semaines d\u2019anticipation avant chaque passeport."),
-      L("A record " + hours + " hours of commuting demonstrates strong teams, collaboration and culture.", "Un record de " + hours + " heures de déplacement témoigne d\u2019équipes solides, de collaboration et d\u2019une culture forte."),
-      L("Employees have generously invested " + paid + " each in the downtown economy.", "Le personnel a généreusement investi " + paid + " par personne dans l\u2019économie du centre-ville.")
+      L(goal + " employees have been freed to explore life outside the public service.", goal + " personnes sont désormais libres d’explorer la vie hors de la fonction publique."),
+      L("Canadians now enjoy " + wait + " weeks of anticipation before each passport.", "La population profite maintenant de " + wait + " semaines d’anticipation avant chaque passeport."),
+      L("A record " + hours + " hours of commuting demonstrates strong teams, collaboration and culture.", "Un record de " + hours + " heures de déplacement témoigne d’équipes solides, de collaboration et d’une culture forte."),
+      L("Employees have generously invested " + paid + " each in the downtown economy.", "Le personnel a généreusement investi " + paid + " par personne dans l’économie du centre-ville.")
     ];
     let at = 0;
     const beat = (gap) => { at += gap; return ' style="animation-delay:' + at.toFixed(1) + 's"'; };
     $("endCard").innerHTML =
       '<p class="dateline"><span class="tag">' + L("PARODY", "PARODIE") + '</span> ' + L("News release", "Communiqué") + '</p>' +
       '<h1 id="endTitle" tabindex="-1">' + L("Government cuts " + fmt(GOAL) + " positions to save money. The work remains.", "Le gouvernement supprime " + fmt(GOAL) + " postes pour économiser. Le travail, lui, reste.") + '</h1>' +
-      '<div class="sub">' + L("Wage freeze signed. Workforce adjustment target reached.", "Gel salarial signé. Cible d\u2019ajustements d\u2019effectifs atteinte.") + '</div>' +
+      '<div class="sub">' + L("Wage freeze signed. Workforce adjustment target reached.", "Gel salarial signé. Cible d’ajustements d’effectifs atteinte.") + '</div>' +
       '<ul>' + lines.map((t, i) => '<li class="beat"' + beat(i ? 1.1 : 1.2) + '>' + t + '</li>').join("") + '</ul>' +
-      '<div class="award beat"' + beat(1.8) + '>' + L("Leader of the Year", "Chef de file de l\u2019année") + '</div>' +
-      '<p class="kicker beat"' + beat(2) + '>' + L("The Leader of the Year could not attend the ceremony, and accepted from home.", "La personne lauréate n\u2019a pu assister à la cérémonie et a accepté le prix de la maison.") + '</p>' +
+      '<div class="award beat"' + beat(1.8) + '>' + L("Leader of the Year", "Chef de file de l’année") + '</div>' +
+      '<p class="kicker beat"' + beat(2) + '>' + L("The Leader of the Year could not attend the ceremony, and accepted from home.", "La personne lauréate n’a pu assister à la cérémonie et a accepté le prix depuis la maison.") + '</p>' +
       '<div class="beat"' + beat(1.2) + '><button id="again" class="primary" disabled>' + L("Return to office", "Retourner au bureau") + '</button></div>';
     $("overlay").classList.remove("hidden");
+    setBehindInert(true);
     $("overlay").scrollTop = 0;
     $("endTitle").focus({ preventScroll: true });
     // Held back until it appears, so clicks still in flight from the last purchase cannot skip the release.
     const again = $("again");
     setTimeout(() => { again.disabled = false; }, settings.reduceMotion ? 1500 : at * 1000);
     again.onclick = showClosed;
+    forgetHolds();
     try { localStorage.removeItem(SAVE_KEY); } catch (e) {}
   }
 
   // The last screen. No replay button: the story is over (the save is already gone, so a reload starts fresh).
   function showClosed() {
+    closedShown = true;
     $("endCard").innerHTML =
       '<h1 id="endTitle" tabindex="-1">' + L("Access denied", "Accès refusé") + '</h1>' +
-      '<p>' + L("This position no longer exists.", "Ce poste n\u2019existe plus.") + '</p>';
+      '<p>' + L("This position no longer exists.", "Ce poste n’existe plus.") + '</p>';
     $("overlay").scrollTop = 0;
     $("endTitle").focus({ preventScroll: true });
   }
 
+  // A new game starts with the "Press and hold" hint again, so the hold count goes when the save does (other settings stay).
+  function forgetHolds() {
+    settings.held = 0;
+    try { localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings)); } catch (e) {}
+  }
   function reset() {
+    replacing = true;
+    forgetHolds();
     try { localStorage.removeItem(SAVE_KEY); } catch (e) {}
     location.reload();
   }
@@ -1328,13 +1397,38 @@ function dashboard(s) {
   const sb = $("swipeBtn");
   let holdTimer = null, lastKey = 0;
   function doClick() { if (!paused) click(s, speed); }   // game speed also multiplies manual swipes (auto-swipe already scales through dt)
+  // Teaching hold: the button says "Press and hold", and if someone taps 8 times in 5 s
+  // without ever having held it, a log line and a bolder hint point it out (once per visit).
+  const holdSub = $("holdSub");
+  // settings.held counts deliberate holds (500 ms or more); an older saved `true` counts as learned.
+  const HELD_LEARNED = 3;
+  const heldCount = () => settings.held === true ? HELD_LEARNED : (Number(settings.held) || 0);
+  let downAt = 0, taps = [], nudged = false;
   function startHold() {
-    if (holdTimer) return;
+    if (holdTimer || downAt) return;
     sb.classList.add("pressed");
+    downAt = Date.now();
     doClick();
     if (settings.hold) holdTimer = setInterval(doClick, 1000 / HOLD_CPS);
   }
-  function stopHold() { sb.classList.remove("pressed"); if (holdTimer) { clearInterval(holdTimer); holdTimer = null; } }
+  function stopHold() {
+    sb.classList.remove("pressed");
+    if (holdTimer) { clearInterval(holdTimer); holdTimer = null; }
+    if (!downAt) return;
+    const dur = Date.now() - downAt;
+    downAt = 0;
+    if (dur >= 500) {
+      if (heldCount() < HELD_LEARNED) { settings.held = heldCount() + 1; holdSub.classList.remove("nudge"); applySettings(); }
+    } else if (settings.hold && heldCount() === 0 && !nudged) {
+      const now = Date.now();
+      taps = taps.filter(t => now - t < 5000); taps.push(now);
+      if (taps.length >= 8) {
+        nudged = true;
+        holdSub.classList.add("nudge");
+        addLog("Reminder: badge readers accept continuous contact.");
+      }
+    }
+  }
   sb.addEventListener("pointerdown", e => { if (e.button === 0) { sb.focus({ preventScroll: true }); startHold(); } });
   ["pointerup", "pointerleave", "pointercancel", "blur"].forEach(ev => sb.addEventListener(ev, stopHold));
   sb.addEventListener("contextmenu", e => e.preventDefault());
@@ -1350,13 +1444,14 @@ function dashboard(s) {
     document.body.classList.toggle("contrast", settings.contrast);
     logEl.setAttribute("aria-live", settings.announce ? "polite" : "off");
     if (!settings.hold) stopHold();
+    sb.classList.toggle("nohold", !settings.hold);
+    sb.classList.toggle("learned", heldCount() >= HELD_LEARNED);
     bind.forEach(([id, k]) => { $(id).checked = !!settings[k]; });
     $("pausedNote").classList.toggle("hidden", !paused);
     try { localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings)); } catch (e) {}
   }
   bind.forEach(([id, k]) => { $(id).onchange = e => { settings[k] = e.target.checked; applySettings(); }; });
   $("oPause").onchange = e => { paused = e.target.checked; applySettings(); };
-  $("speed").onchange = e => { speed = Number(e.target.value); };
   // Footer links open dialogs; every dialog closes from its Close button or a click on the backdrop.
   [["settingsLink", "settings"], ["accessLink", "access"], ["helpLink", "help"], ["aboutLink", "about"]].forEach(([link, id]) => {
     $(link).addEventListener("click", e => { e.preventDefault(); stopHold(); applySettings(); $(id).showModal(); });
@@ -1370,14 +1465,15 @@ function dashboard(s) {
     const box = $("saveText"); box.classList.remove("hidden");
     box.value = btoa(JSON.stringify(Object.assign({}, s, { events: [] })));
     box.select();
-    try { navigator.clipboard.writeText(box.value); } catch (e) {}
+    try { navigator.clipboard.writeText(box.value).catch(() => {}); } catch (e) {}
   };
   $("importBtn").onclick = () => {
     const box = $("saveText");
     if (box.classList.contains("hidden") || !box.value.trim()) { box.classList.remove("hidden"); box.value = ""; box.placeholder = L("Paste save data here, then press Import save again.", "Collez les donn\u00e9es de sauvegarde ici, puis appuyez de nouveau sur \u00ab\u00a0Importer la sauvegarde\u00a0\u00bb."); box.focus(); return; }
     try {
       const o = JSON.parse(atob(box.value.trim()));
-      if (!o || o.v !== SAVE_V) throw new Error("bad");
+      if (!validSave(o)) throw new Error("bad");
+      replacing = true;
       localStorage.setItem(SAVE_KEY, JSON.stringify(o)); location.reload();
     } catch (e) { box.value = ""; box.placeholder = L("That save data could not be read.", "Ces donn\u00e9es de sauvegarde sont illisibles."); }
   };
@@ -1409,10 +1505,11 @@ function dashboard(s) {
     // Existing bilingual spots stay bilingual; the chosen language comes first (DOM order, so screen readers follow it).
     const sig = $("sig");
     sig.appendChild(fr ? $("govFr") : $("govEn")); sig.appendChild(fr ? $("govEn") : $("govFr"));
-    sig.setAttribute("aria-label", fr ? "Embarras du Canada / Embarrassment of Canada (satire)" : "Embarrassment of Canada / Embarras du Canada (satire)");
+    sig.setAttribute("aria-label", fr ? "Attrition du Canada / Attrition of Canada (satire)" : "Attrition of Canada / Attrition du Canada (satire)");
     $("parodyWrap").append(fr ? $("parFr") : $("parEn"), $("parSep"), fr ? $("parEn") : $("parFr"));
     policySig = ""; majorSig = ""; memoSig = "";     // rebuild the policy and memo buttons in the new language
-    $("overlay").classList.add("hidden");            // the end card is rebuilt by render() if the game is over
+    if (closedShown) showClosed();                   // the last screen stays the last screen, in the new language
+    else { $("overlay").classList.add("hidden"); setBehindInert(false); }   // the end card is rebuilt by render() if the game is over
     retranslateLog();
   }
   applySettings();
