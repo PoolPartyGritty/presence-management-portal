@@ -113,6 +113,10 @@
   button.primary:hover:not(:disabled) { background: #335075; }
   button.primary:active:not(:disabled), button.primary.pressed:not(:disabled) { background: #121c27; border-color: #121c27; box-shadow: inset 0 3px 6px rgba(0,0,0,.55); transform: translateY(1px); }
   button.primary:disabled { background: #f1f2f3; border: 1px dashed #a9adb1; color: #767676; }
+  @media (pointer: coarse) {   /* touch screens: a long press must not select or look up text; the save box stays selectable */
+    body { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+    textarea { -webkit-user-select: text; user-select: text; -webkit-touch-callout: default; }
+  }
   #swipeBtn { touch-action: manipulation; user-select: none; -webkit-user-select: none; font-size: 22px; padding: 14px 32px; text-align: center; margin-top: 12px; font-weight: 700; }
   .policy { display: block; width: 100%; margin-bottom: 8px; }
   .policy .name { font-weight: 700; }
